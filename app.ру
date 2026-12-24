@@ -1,0 +1,19 @@
+import os, requests
+from flask import Flask, request
+app = Flask(__name__)
+TOKEN = os.environ["TOKEN"]
+ADMIN_ID = os.environ["ADMIN_ID"]
+def send(chat_id, text):
+    requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data={"chat_id": chat_id, "text": text})
+@app.route("/")
+def home():
+    return "Bot is running"
+@app.route("/webhook", methods=["POST"])
+def webhook():
+    data = request.get_json()
+    m = data.get("message", {})
+    chat = m.get("chat", {})
+    if m.get("text", "").startswith("/start"):
+        send(chat["id"], "Привет! Ты пришел из Instagram")
+        send(ADMIN_ID, f"Новый человек в боте: @{chat.get('username','нет')} id={chat['id']}")
+    return "ok"
